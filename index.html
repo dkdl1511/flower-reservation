@@ -172,7 +172,7 @@ const ICON={홈:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-
 
 // ---------- state ----------
 const cleanFilter={query:'',date:'',method:'전체',payment:'전체',status:'유효 예약'};
-const S={loaded:false,settings:emptySettings(),res:[],tab:'홈',filter:{...cleanFilter},filterOpen:false,sel:dateKey(),month:dateKey(),detail:null,form:null,cancel:null,dialog:null,toast:'',note:'',busy:false,mode:'local',bad:0,settingsDraft:null,open:{}};
+const S={loaded:false,settings:emptySettings(),res:[],tab:'홈',filter:{...cleanFilter},filterOpen:false,sel:dateKey(),month:dateKey(),detail:null,form:null,cancel:null,dialog:null,toast:'',note:'',busy:false,mode:'local',bad:0,settingsDraft:null,open:{},mopen:{}};
 let toastT=0;
 const LKEY='@reservation-manager/data/v1';
 
@@ -220,9 +220,14 @@ function homeView(){const today=dateKey(),wr=weekRange(today),sm=summary(filterR
  ${!S.res.length?`<div class="card" style="display:flex;flex-direction:column;gap:12px"><p class="sec">먼저 살펴보세요</p><p class="sub">예시 고객 3명의 예약으로 화면과 기능을 시험할 수 있습니다.</p><button class="btn sec2" data-act="demo">예시 예약 불러오기</button></div>`:''}
  <p class="foot">${'이 기기에 저장 · 인터넷 없이도 사용'}</p>`}
 
+// Reservations grouped by month; each month folds. This month (or the only month) starts open; all open while searching.
+function monthGroups(rows){const g=new Map();rows.forEach(r=>{const k=r.date.slice(0,7);if(!g.has(k))g.set(k,[]);g.get(k).push(r)});
+ const cur=dateKey().slice(0,7),one=g.size===1;
+ return[...g].map(([k,list])=>{const open=S.filter.query.trim()?true:S.mopen[k]??(one||k===cur);const[y,m]=k.split('-');
+  return`<button class="card between" style="width:100%;cursor:pointer;text-align:left" data-act="mfold" data-m="${h(k)}" aria-expanded="${open}"><span class="sec">${y}년 ${Number(m)}월 · ${list.length}건</span><span class="link" style="min-height:0;padding:0">${open?'접기 ▴':'펼치기 ▾'}</span></button>${open?list.map(r=>card(r,true)).join(''):''}`}).join('')}
 function listBody(){const f=S.filter,rows=filterRes(S.res,f);
  return`<div class="between"><p class="sec">예약 ${rows.length}건</p><button class="link" data-act="add">+ 새 예약</button></div>
- ${rows.length?rows.map(r=>card(r,true)).join(''):empty('조건에 맞는 예약이 없습니다','검색어나 필터를 바꾸거나 새 예약을 등록해 주세요.','add','새 예약 등록')}`}
+ ${rows.length?monthGroups(rows):empty('조건에 맞는 예약이 없습니다','검색어나 필터를 바꾸거나 새 예약을 등록해 주세요.','add','새 예약 등록')}`}
 function listView(){const f=S.filter,period=f.date?md(f.date):f.startDate?`${md(f.startDate)} ~ ${md(f.endDate)}`:'전체 날짜';
  return`<label class="f">예약 검색<input class="inp" id="q" type="search" value="${h(f.query)}" placeholder="고객명 또는 연락처" autocomplete="off"></label>
  <div class="between"><p class="sub">${h(period)} · ${h(f.status)} · ${h(f.payment)} · ${h(f.method)}</p><button class="btn sec2 sm" data-act="ftoggle" aria-expanded="${S.filterOpen}">${S.filterOpen?'필터 접기':'필터'}</button></div>
@@ -355,6 +360,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ac
  case'detail':S.detail=b.dataset.id;render();break;
  case'close-detail':if(!S.busy){S.detail=null;S.cancel=null;render()}break;
  case'list':{const o=JSON.parse(b.dataset.f),wr=weekRange(dateKey()),nd=fromKey(wr.startDate);nd.setDate(nd.getDate()+7);S.filter={...cleanFilter,...(o.week?wr:{}),...(o.next?weekRange(dateKey(nd)):{}),...(o.method?{method:o.method}:{}),...(o.payment?{payment:o.payment}:{})};S.tab='예약';render();window.scrollTo(0,0);break}
+ case'mfold':{const k=b.dataset.m,cur=dateKey().slice(0,7),one=$('#lb')?.querySelectorAll('[data-act=mfold]').length===1;S.mopen[k]=!(S.mopen[k]??(one||k===cur));render();break}
  case'fold':S.open[b.dataset.k]=!S.open[b.dataset.k];render();break;
  case'ftoggle':S.filterOpen=!S.filterOpen;render();break;
  case'freset':S.filter={...cleanFilter};render();break;

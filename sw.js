@@ -1,6 +1,6 @@
 // Offline cache for the app shell only. Reservation data lives in localStorage and is never cached here.
 // Change VERSION whenever any file changes so phones pick up the new version.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'flower-reservation-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/logo.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
