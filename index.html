@@ -253,7 +253,6 @@ function setView(){const d=S.settingsDraft||(S.settingsDraft={shop:S.settings.sh
  <label class="f">${h(p)} 기본 가격 (원)<input class="inp" data-s="price" data-p="${h(p)}" value="${h(d.prices[p])}" inputmode="numeric" maxlength="9"></label></div>`).join('')}
  ${d.err?`<p class="err">${h(d.err)}</p>`:''}
  <button class="btn" data-act="ssave" ${S.busy?'disabled':''}>${S.busy?'저장 중…':'설정 저장'}</button>
- <p class="sec">예시 데이터</p><button class="btn sec2" data-act="demo">예시 예약 3건 추가</button><button class="btn danger" data-act="undemo">예시 예약만 삭제</button>
  <div class="card" style="display:flex;flex-direction:column;gap:12px"><p class="sec">예약 자료 백업</p>
  <p class="sub">예약은 이 기기(이 브라우저)에만 저장됩니다. 홈 화면 앱과 Safari는 저장 공간이 따로이니 홈 화면 앱으로만 사용해 주세요. 휴대폰을 바꾸거나 데이터를 지우기 전에 꼭 백업 파일을 저장해 두세요. 이전 앱(ChatGPT·Claude 버전)의 백업 파일도 불러올 수 있습니다.</p>
  <button class="btn sec2" data-act="backup">예약·설정 백업 저장</button>
