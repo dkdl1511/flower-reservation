@@ -205,15 +205,15 @@ function homeView(){const today=dateKey(),wr=weekRange(today),sm=summary(filterR
  <button class="stat" data-act="list" data-f='{"week":1,"method":"픽업"}'><span>이번 주 픽업</span><b>${sm.pickup}건</b></button>
  <button class="stat" data-act="list" data-f='{"week":1,"method":"배송"}'><span>이번 주 배송</span><b>${sm.delivery}건</b></button>
  <button class="stat warm" data-act="list" data-f='{"week":1,"payment":"미수금 있음"}'><span>이번 주 미수금</span><b>${h(money(sm.outstanding))}</b></button></div>
- <div class="between"><p class="sec">이번 주 예약 목록</p><button class="link" data-act="list" data-f='{"week":1}'>전체 보기</button></div>
- ${sm.rows.length?sm.rows.map(r=>card(r,true)).join(''):empty('이번 주 예약이 없습니다','','add','새 예약 등록')}
+ <button class="card between" style="width:100%;cursor:pointer;text-align:left" data-act="list" data-f='{"week":1}'><span class="sec">이번 주 예약 목록 · ${sm.count}건</span><span class="link" style="min-height:0;padding:0">전체 보기 ›</span></button>
+
  <div class="between" style="margin-top:12px"><div><p class="big">다음 주 예약</p><p class="sub">${h(md(nr.startDate))} ~ ${h(md(nr.endDate))}</p></div></div>
  <div class="stats">
  <button class="stat sage" data-act="list" data-f='{"next":1}'><span>다음 주 예약</span><b>${ns.count}건</b></button>
  <button class="stat warm" data-act="list" data-f='{"next":1,"payment":"미수금 있음"}'><span>다음 주 미수금</span><b>${h(money(ns.outstanding))}</b></button></div>
  <p class="sub">픽업 ${ns.pickup}건 · 배송 ${ns.delivery}건</p>
- <div class="between"><p class="sec">다음 주 예약 목록</p><button class="link" data-act="list" data-f='{"next":1}'>전체 보기</button></div>
- ${ns.rows.length?ns.rows.map(r=>card(r,true)).join(''):'<div class="card empty"><p class="sub">다음 주 예약이 아직 없습니다.</p></div>'}
+ <button class="card between" style="width:100%;cursor:pointer;text-align:left" data-act="list" data-f='{"next":1}'><span class="sec">다음 주 예약 목록 · ${ns.count}건</span><span class="link" style="min-height:0;padding:0">전체 보기 ›</span></button>
+
  ${!S.res.length?`<div class="card" style="display:flex;flex-direction:column;gap:12px"><p class="sec">먼저 살펴보세요</p><p class="sub">예시 고객 3명의 예약으로 화면과 기능을 시험할 수 있습니다.</p><button class="btn sec2" data-act="demo">예시 예약 불러오기</button></div>`:''}
  <p class="foot">${'이 기기에 저장 · 인터넷 없이도 사용'}</p>`}
 
