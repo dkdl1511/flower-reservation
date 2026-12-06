@@ -171,7 +171,7 @@ const ICON={홈:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-
 
 // ---------- state ----------
 const cleanFilter={query:'',date:'',method:'전체',payment:'전체',status:'유효 예약'};
-const S={loaded:false,settings:emptySettings(),res:[],tab:'홈',filter:{...cleanFilter},filterOpen:false,sel:dateKey(),month:dateKey(),detail:null,form:null,cancel:null,dialog:null,toast:'',note:'',busy:false,mode:'local',bad:0,settingsDraft:null};
+const S={loaded:false,settings:emptySettings(),res:[],tab:'홈',filter:{...cleanFilter},filterOpen:false,sel:dateKey(),month:dateKey(),detail:null,form:null,cancel:null,dialog:null,toast:'',note:'',busy:false,mode:'local',bad:0,settingsDraft:null,open:{}};
 let toastT=0;
 const LKEY='@reservation-manager/data/v1';
 
@@ -205,14 +205,16 @@ function homeView(){const today=dateKey(),wr=weekRange(today),sm=summary(filterR
  <button class="stat" data-act="list" data-f='{"week":1,"method":"픽업"}'><span>이번 주 픽업</span><b>${sm.pickup}건</b></button>
  <button class="stat" data-act="list" data-f='{"week":1,"method":"배송"}'><span>이번 주 배송</span><b>${sm.delivery}건</b></button>
  <button class="stat warm" data-act="list" data-f='{"week":1,"payment":"미수금 있음"}'><span>이번 주 미수금</span><b>${h(money(sm.outstanding))}</b></button></div>
- <button class="card between" style="width:100%;cursor:pointer;text-align:left" data-act="list" data-f='{"week":1}'><span class="sec">이번 주 예약 목록 · ${sm.count}건</span><span class="link" style="min-height:0;padding:0">전체 보기 ›</span></button>
+ <button class="card between" style="width:100%;cursor:pointer;text-align:left" data-act="fold" data-k="w" aria-expanded="${!!S.open.w}"><span class="sec">이번 주 예약 목록 · ${sm.count}건</span><span class="link" style="min-height:0;padding:0">${S.open.w?'접기 ▴':'펼치기 ▾'}</span></button>
+ ${S.open.w?(sm.rows.length?sm.rows.map(r=>card(r,true)).join('')+`<button class="link" style="align-self:flex-end" data-act="list" data-f='{"week":1}'>예약 탭에서 보기 ›</button>`:'<div class="card empty"><p class="sub">예약이 없습니다.</p></div>'):''}
 
  <div class="between" style="margin-top:12px"><div><p class="big">다음 주 예약</p><p class="sub">${h(md(nr.startDate))} ~ ${h(md(nr.endDate))}</p></div></div>
  <div class="stats">
  <button class="stat sage" data-act="list" data-f='{"next":1}'><span>다음 주 예약</span><b>${ns.count}건</b></button>
  <button class="stat warm" data-act="list" data-f='{"next":1,"payment":"미수금 있음"}'><span>다음 주 미수금</span><b>${h(money(ns.outstanding))}</b></button></div>
  <p class="sub">픽업 ${ns.pickup}건 · 배송 ${ns.delivery}건</p>
- <button class="card between" style="width:100%;cursor:pointer;text-align:left" data-act="list" data-f='{"next":1}'><span class="sec">다음 주 예약 목록 · ${ns.count}건</span><span class="link" style="min-height:0;padding:0">전체 보기 ›</span></button>
+ <button class="card between" style="width:100%;cursor:pointer;text-align:left" data-act="fold" data-k="n" aria-expanded="${!!S.open.n}"><span class="sec">다음 주 예약 목록 · ${ns.count}건</span><span class="link" style="min-height:0;padding:0">${S.open.n?'접기 ▴':'펼치기 ▾'}</span></button>
+ ${S.open.n?(ns.rows.length?ns.rows.map(r=>card(r,true)).join('')+`<button class="link" style="align-self:flex-end" data-act="list" data-f='{"next":1}'>예약 탭에서 보기 ›</button>`:'<div class="card empty"><p class="sub">예약이 없습니다.</p></div>'):''}
 
  ${!S.res.length?`<div class="card" style="display:flex;flex-direction:column;gap:12px"><p class="sec">먼저 살펴보세요</p><p class="sub">예시 고객 3명의 예약으로 화면과 기능을 시험할 수 있습니다.</p><button class="btn sec2" data-act="demo">예시 예약 불러오기</button></div>`:''}
  <p class="foot">${'이 기기에 저장 · 인터넷 없이도 사용'}</p>`}
@@ -353,6 +355,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ac
  case'detail':S.detail=b.dataset.id;render();break;
  case'close-detail':if(!S.busy){S.detail=null;S.cancel=null;render()}break;
  case'list':{const o=JSON.parse(b.dataset.f),wr=weekRange(dateKey()),nd=fromKey(wr.startDate);nd.setDate(nd.getDate()+7);S.filter={...cleanFilter,...(o.week?wr:{}),...(o.next?weekRange(dateKey(nd)):{}),...(o.method?{method:o.method}:{}),...(o.payment?{payment:o.payment}:{})};S.tab='예약';render();window.scrollTo(0,0);break}
+ case'fold':S.open[b.dataset.k]=!S.open[b.dataset.k];render();break;
  case'ftoggle':S.filterOpen=!S.filterOpen;render();break;
  case'freset':S.filter={...cleanFilter};render();break;
  case'fclear-date':S.filter={...S.filter,date:'',startDate:undefined,endDate:undefined};render();break;
