@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>꽃집 예약관리</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="예약관리">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm shop-counter ledger, friendly and quick to read with one hand.
+   IDEA: the florist's order book and its little green ribbon tag.
+   PICTURE: the working app itself: this week's numbers and order cards.
+   COLOUR and TYPE: from the shop's own image: night black ground, butter yellow #FFEC7C flower; Noto Sans KR + Gowun Dodum for titles.
+   LAYOUT: one phone-width column, sticky header, bottom tab bar, sheets that slide up. */
+:root{color-scheme:dark;
+--bg:#0B0B0A;--card:#161614;--green:#FFEC7C;--head:#000;--ink:#F4F0DE;--muted:#A9A48E;--sage:#2B2815;--line:#2E2D26;
+--warm:#33240F;--red:#FF9C85;--peach:#FFEC7C;--btn:#FFEC7C;--onbtn:#0B0B0A;--redbg:#3A1E18}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
+#app{max-width:540px;margin:0 auto;min-height:100dvh;background:var(--bg);display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;border-bottom:1px solid #2E2D26;padding:calc(env(safe-area-inset-top) + 14px) 20px 16px}
+header small{color:#A9A48E;font-size:13px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand img{width:34px;height:auto;flex:none}
+h1{color:#FFEC7C}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}
+h1{margin:0;font:400 28px/1.15 "Gowun Dodum",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addbtn{flex:none;border:0;border-radius:12px;background:#FFEC7C;color:#0B0B0A;font-weight:700;padding:10px 14px;min-height:44px;cursor:pointer}
+.toast{background:var(--sage);color:var(--green);padding:10px 20px;font-size:14px}
+.warn{background:var(--warm);color:var(--ink);padding:10px 20px;font-size:14px}
+main{flex:1;padding:20px 18px 110px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.big{font:400 26px/1.2 "Gowun Dodum",serif;color:var(--green);margin:0}
+.sec{font-weight:800;color:var(--green);font-size:17px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{text-align:left;border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-height:100px;cursor:pointer;background:var(--card);display:flex;flex-direction:column;justify-content:space-between}
+.stat b{font-size:clamp(20px,6vw,28px);color:var(--green);letter-spacing:-.5px;white-space:nowrap}
+.stat span{font-size:13px;color:var(--muted)}
+.stat.sage{background:#FFEC7C;border-color:#FFEC7C}.stat.sage b,.stat.sage span{color:#0B0B0A}.stat.warm{background:var(--warm)}
+.link{border:0;background:none;color:var(--green);font-weight:700;padding:8px 4px;cursor:pointer;min-height:44px}
+.rc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;text-align:left;width:100%;cursor:pointer;align-items:center}
+.rc .tm{grid-row:span 2;font-weight:800;color:var(--green);font-size:18px;white-space:nowrap;text-align:center;line-height:1.2}
+.rc .tm small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.rc .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc .ds{color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;border-radius:999px;padding:3px 9px;white-space:nowrap;font-weight:700;justify-self:end}
+.tag.ok{background:var(--sage);color:var(--green)}.tag.due{background:var(--warm);color:var(--red)}.tag.cx{background:var(--line);color:var(--muted)}
+.rc.cxd{opacity:.6}
+.empty{text-align:center;padding:26px 16px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.btn{border:0;border-radius:14px;background:var(--btn);color:var(--onbtn);font-weight:700;padding:12px 18px;min-height:48px;cursor:pointer;width:100%}
+.btn.sec2{background:var(--sage);color:var(--green)}
+.btn.danger{background:var(--redbg);color:var(--red)}
+.btn.sm{width:auto;min-height:40px;padding:8px 14px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.stat:focus-visible,.chip:focus-visible,.tabs button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--green)}
+.inp{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;min-height:48px}
+textarea.inp{min-height:84px;resize:vertical}
+.err{color:var(--red);font-size:13px;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--onbtn);font-weight:700}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.pair:last-child{border:0;padding:0}.pair span{color:var(--muted);flex:none}.pair b{text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:540px;display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:6}
+.tabs button{flex:1;border:0;background:none;border-radius:14px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:12px;cursor:pointer;min-height:52px}
+.tabs button svg{width:22px;height:22px}
+.tabs button[aria-selected=true]{background:var(--sage);color:var(--green);font-weight:800}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.month .wd{font-size:12px;color:var(--muted);padding:4px 0}
+.day{border:0;background:none;border-radius:12px;min-height:48px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px}
+.day.out{opacity:.35}.day.today{box-shadow:inset 0 0 0 1px var(--green)}
+.day[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}.day[aria-pressed=true] i{background:#0B0B0A;color:#FFEC7C}
+.day i{font-style:normal;font-size:11px;background:var(--peach);color:#0B0B0A;border-radius:999px;padding:0 6px;line-height:16px}
+.overlay{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:540px;max-height:94dvh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;animation:up .22s ease-out}
+.sheet.full{height:100dvh;max-height:100dvh;border-radius:0}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid var(--line)}
+.sheet:not(.full) .sh{padding-top:14px}
+.sb{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:16px;flex:1}
+.sf{padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:12px}
+.dlg{background:var(--card);border:1px solid #4a4632;border-radius:20px;margin:auto 18px;max-width:420px;width:100%;padding:22px;display:flex;flex-direction:column;gap:14px}
+.overlay.center{align-items:center}
+.prog{display:flex;gap:8px}.prog i{height:4px;flex:1;border-radius:3px;background:var(--line)}.prog i.on{background:var(--green)}
+.spin{width:36px;height:36px;border:4px solid var(--sage);border-top-color:var(--green);border-radius:50%;animation:sp 1s linear infinite;margin:40px auto}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer}.sw input{width:22px;height:22px;accent-color:#FFEC7C}
+.foot{text-align:center;font-size:12px;color:var(--muted)}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.spin{animation-duration:3s}}
+</style>
+</head>
+<body>
+<div id="app"><header><small>꽃집 예약관리</small><div class="hrow"><div class="brand"><img src="icons/logo.png" alt=""><h1>예약관리</h1></div></div></header><main><div class="spin" role="status" aria-label="불러오는 중"></div></main></div>
+<script>
+{
+// ---------- domain (ported from app-source/src/domain.ts) ----------
+const PRODUCTS=['꽃다발','꽃바구니','화병','화분','기타'], SIZES=['S','M','L','기타'];
+const DEFAULT_PRICES={꽃다발:50000,꽃바구니:70000,화병:60000,화분:40000,기타:0};
+const emptySettings=()=>({shopName:'',prices:{...DEFAULT_PRICES},enabledProducts:[...PRODUCTS]});
+const pad=v=>String(v).padStart(2,'0');
+const dateKey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&dateKey(fromKey(s))===s;
+const money=n=>`${Number(n).toLocaleString('ko-KR')}원`;
+const balance=r=>r.total-r.paid;
+const payLabel=r=>balance(r)===0?'결제 완료':r.paid>0?'일부 입금':'미입금';
+const dSize=r=>r.size==='기타'?r.customSize:r.size;
+const dProd=r=>r.product==='기타'?(r.customProduct||'').trim()||'기타':r.product;
+const newId=()=>`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}`;
+function newRes(s,date=dateKey()){const p=s.enabledProducts[0]??PRODUCTS[0];return{id:newId(),customer:'',phone:'',date,time:'11:00',method:'픽업',address:'',product:p,customProduct:'',size:'S',customSize:'',quantity:1,total:s.prices[p],paid:0,preference:'',card:'',request:'',createdAt:'',updatedAt:'',cancelledAt:null,cancelReason:''}}
+function validate(r){const e={};
+ if(!r.customer.trim())e.customer='고객명을 입력해 주세요.';
+ if(!/^0\d{8,10}$/.test(r.phone.replace(/[\s-]/g,'')))e.phone='연락처를 확인해 주세요. (예: 010-1234-5678)';
+ if(!validDate(r.date))e.date='수령 날짜를 확인해 주세요.';
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time))e.time='수령 시간을 확인해 주세요.';
+ if(!PRODUCTS.includes(r.product))e.product='상품을 선택해 주세요.';
+ if(r.product==='기타'&&!(r.customProduct||'').trim())e.customProduct='기타 상품명을 입력해 주세요.';
+ if(!SIZES.includes(r.size))e.size='사이즈를 선택해 주세요.';
+ if(r.size==='기타'&&!r.customSize.trim())e.customSize='기타 사이즈를 입력해 주세요.';
+ if(r.method!=='픽업'&&r.method!=='배송')e.method='수령 방식을 선택해 주세요.';
+ if(r.method==='배송'&&!r.address.trim())e.address='배송 주소를 입력해 주세요.';
+ if(!Number.isInteger(r.quantity)||r.quantity<1||r.quantity>99)e.quantity='수량은 1~99개 중 선택해 주세요.';
+ if(!Number.isSafeInteger(r.total)||r.total<0||r.total>999999999)e.total='주문 금액은 0~999,999,999원으로 입력해 주세요.';
+ if(!Number.isSafeInteger(r.paid)||r.paid<0||r.paid>r.total)e.paid='입금액은 0원 이상, 주문 금액 이하로 입력해 주세요.';
+ return e}
+const STR_KEYS=['customer','phone','date','time','address','customProduct','customSize','preference','card','request','createdAt','updatedAt','cancelReason'];
+function goodRes(r){if(!r||typeof r.id!=='string'||!r.id)return false;if(!('customProduct'in r))r={...r,customProduct:''};
+ return STR_KEYS.every(k=>typeof r[k]==='string')&&(r.cancelledAt===null||typeof r.cancelledAt==='string')&&!Object.keys(validate(r)).length}
+function goodSettings(s){return s&&typeof s.shopName==='string'&&Array.isArray(s.enabledProducts)&&s.enabledProducts.length&&s.enabledProducts.every(v=>PRODUCTS.includes(v))&&s.prices&&PRODUCTS.every(p=>Number.isSafeInteger(s.prices[p])&&s.prices[p]>=0&&s.prices[p]<=999999999)}
+function migrateSettings(s){if(s&&s.prices&&!('기타'in s.prices)){s={...s,prices:{...s.prices,기타:0}};if(Array.isArray(s.enabledProducts)&&!s.enabledProducts.includes('기타'))s.enabledProducts=[...s.enabledProducts,'기타']}return s}
+// Backup files from the old app and from this page share one format: {version:1, reservations, settings}
+function parseBackup(raw){const x=JSON.parse(raw);if(x?.version!==1||!Array.isArray(x.reservations))throw new Error('예약관리 백업 파일이 아닙니다.');
+ const settings=migrateSettings(x.settings);if(!goodSettings(settings))throw new Error('백업 파일의 설정 형식을 확인할 수 없습니다.');
+ const ids=new Set(),rows=[];for(let r of x.reservations){if(r&&!('customProduct'in r))r={...r,customProduct:''};if(!goodRes(r)||ids.has(r.id)||!/^[A-Za-z0-9_\-.~:@+]{1,180}$/.test(r.id))throw new Error('백업 파일의 예약 데이터 형식을 확인할 수 없습니다.');ids.add(r.id);rows.push(r)}
+ return{version:1,reservations:rows,settings}}
+function filterRes(items,f={}){const q=(f.query??'').trim().toLowerCase(),digits=q.replace(/[\s-]/g,'');
+ return items.filter(r=>{const st=f.status||'유효 예약';
+  return(st==='전체'||(st==='취소 예약'?!!r.cancelledAt:!r.cancelledAt))
+  &&(!q||r.customer.toLowerCase().includes(q)||r.phone.includes(q)||(!!digits&&/^\d+$/.test(digits)&&r.phone.replace(/\D/g,'').includes(digits)))
+  &&(!f.date||r.date===f.date)&&(!f.startDate||r.date>=f.startDate)&&(!f.endDate||r.date<=f.endDate)
+  &&(!f.method||f.method==='전체'||r.method===f.method)
+  &&(!f.payment||f.payment==='전체'||(f.payment==='미수금 있음'?balance(r)>0:payLabel(r)===f.payment))
+ }).sort((a,b)=>`${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))}
+function weekRange(date){const m=fromKey(date);m.setDate(m.getDate()-(m.getDay()+6)%7);const s=new Date(m);s.setDate(s.getDate()+6);return{startDate:dateKey(m),endDate:dateKey(s)}}
+function summary(rows){return{rows,count:rows.length,pickup:rows.filter(r=>r.method==='픽업').length,delivery:rows.filter(r=>r.method==='배송').length,outstanding:rows.reduce((n,r)=>n+balance(r),0)}}
+function makeDemo(s){const b=newRes(s),now=new Date().toISOString(),tom=dateKey(new Date(fromKey(b.date).getTime()+864e5));
+ return[{...b,id:`demo-${b.id}-a`,customer:'예시 고객 A',phone:'010-0000-0001',product:'꽃다발',time:'11:00',total:50000,paid:30000,preference:'분홍색 계열',card:'생일 축하해요',createdAt:now,updatedAt:now},
+ {...b,id:`demo-${b.id}-b`,customer:'예시 고객 B',phone:'010-0000-0002',product:'꽃바구니',size:'M',method:'배송',address:'예시 배송지 (실제 주소 아님)',time:'14:00',total:70000,paid:0,createdAt:now,updatedAt:now},
+ {...b,id:`demo-${b.id}-c`,customer:'예시 고객 C',phone:'010-0000-0003',product:'화분',date:tom,time:'16:00',total:40000,paid:40000,createdAt:now,updatedAt:now}]}
+
+// ---------- helpers ----------
+const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const WD=['일','월','화','수','목','금','토'];
+const md=k=>{const d=fromKey(k);return`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+const ICON={홈:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',예약:'<path d="M4 6h16M4 12h16M4 18h10"/>',달력:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',설정:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+
+// ---------- state ----------
+const cleanFilter={query:'',date:'',method:'전체',payment:'전체',status:'유효 예약'};
+const S={loaded:false,settings:emptySettings(),res:[],tab:'홈',filter:{...cleanFilter},filterOpen:false,sel:dateKey(),month:dateKey(),detail:null,form:null,cancel:null,dialog:null,toast:'',note:'',busy:false,mode:'local',bad:0,settingsDraft:null};
+let toastT=0;
+const LKEY='@reservation-manager/data/v1';
+
+// ---------- storage: Claude cloud (db) per person, or this browser as fallback ----------
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({version:1,reservations:S.res,settings:S.settings}))}catch{throw new Error('local')}}
+async function putRes(list){const m=new Map(S.res.map(r=>[r.id,r]));list.forEach(r=>m.set(r.id,r));S.res=[...m.values()];saveLocal()}
+async function delRes(ids){S.res=S.res.filter(r=>!ids.includes(r.id));saveLocal()}
+async function putSettings(s){S.settings=s;saveLocal()}
+async function commit(fn,ok){if(S.busy)return false;S.busy=true;render();
+ try{await fn();toast(ok);return true}
+ catch(e){const q=e?.message==='local';dialog('저장하지 못했습니다',q?'저장 공간이 가득 찼습니다. 예시 예약이나 오래된 취소 예약을 정리해 주세요.':'입력한 내용은 화면에 남아 있습니다. 기기의 저장 공간을 확인하고 다시 시도해 주세요.');return false}
+ finally{S.busy=false;render()}}
+function loadLocal(){try{const raw=localStorage.getItem(LKEY);if(!raw)return;const d=parseBackup(raw);S.res=d.reservations;S.settings=d.settings}catch{S.note='이 브라우저에 저장된 자료를 읽지 못했습니다.'}}
+async function init(){loadLocal();S.loaded=true;render();try{await navigator.storage?.persist?.()}catch{}}
+
+// ---------- UI pieces ----------
+function toast(t){S.toast=t;clearTimeout(toastT);toastT=setTimeout(()=>{S.toast='';render()},3500)}
+function dialog(title,text,buttons=[{t:'확인'}]){S.dialog={title,text,buttons};render()}
+const card=(r,showDate)=>{const st=r.cancelledAt?['cx','취소']:balance(r)?['due',payLabel(r)]:['ok','결제 완료'];
+ return`<button class="card rc${r.cancelledAt?' cxd':''}" data-act="detail" data-id="${h(r.id)}"><span class="tm">${showDate?`<small>${h(md(r.date))}</small>`:''}${h(r.time)}</span><span class="nm">${h(r.customer)} · ${h(r.method)}</span><span class="tag ${st[0]}">${h(st[1])}</span><span class="ds">${h(dProd(r))} ${h(dSize(r))} × ${r.quantity}</span><span class="ds" style="text-align:right">${balance(r)?h(money(balance(r))):''}</span></button>`};
+const empty=(t,sub,act,label)=>`<div class="card empty"><p class="sec">${h(t)}</p>${sub?`<p class="sub">${h(sub)}</p>`:''}<button class="btn sec2 sm" data-act="${act}">${h(label)}</button></div>`;
+const chips=(name,vals,cur)=>`<div class="chips" role="group">${vals.map(v=>`<button type="button" class="chip" data-chip="${h(name)}" data-v="${h(v)}" aria-pressed="${v===cur}">${h(v)}</button>`).join('')}</div>`;
+const field=(label,k,v,o={})=>`<label class="f">${h(label)}${o.area?`<textarea class="inp" data-f="${k}" maxlength="${o.max||300}" placeholder="${h(o.ph||'')}">${h(v)}</textarea>`:`<input class="inp" data-f="${k}" value="${h(v)}" type="${o.type||'text'}" ${o.mode?`inputmode="${o.mode}"`:''} maxlength="${o.max||100}" placeholder="${h(o.ph||'')}" autocomplete="off">`}${o.err?`<span class="err">${h(o.err)}</span>`:''}</label>`;
+const pair=(l,v)=>`<div class="pair"><span>${h(l)}</span><b>${h(v||'-')}</b></div>`;
+
+function homeView(){const today=dateKey(),wr=weekRange(today),sm=summary(filterRes(S.res,wr));
+ const nx=new Date(fromKey(wr.startDate));nx.setDate(nx.getDate()+7);const nr=weekRange(dateKey(nx)),ns=summary(filterRes(S.res,nr));
+ return`<div class="between"><div><p class="big">이번 주 예약</p><p class="sub">${h(md(wr.startDate))} ~ ${h(md(wr.endDate))} · 월요일부터 일요일까지</p></div></div>
+ <div class="stats">
+ <button class="stat sage" data-act="list" data-f='{"week":1}'><span>이번 주 예약</span><b>${sm.count}건</b></button>
+ <button class="stat" data-act="list" data-f='{"week":1,"method":"픽업"}'><span>이번 주 픽업</span><b>${sm.pickup}건</b></button>
+ <button class="stat" data-act="list" data-f='{"week":1,"method":"배송"}'><span>이번 주 배송</span><b>${sm.delivery}건</b></button>
+ <button class="stat warm" data-act="list" data-f='{"week":1,"payment":"미수금 있음"}'><span>이번 주 미수금</span><b>${h(money(sm.outstanding))}</b></button></div>
+ <div class="between"><p class="sec">이번 주 예약 목록</p><button class="link" data-act="list" data-f='{"week":1}'>전체 보기</button></div>
+ ${sm.rows.length?sm.rows.map(r=>card(r,true)).join(''):empty('이번 주 예약이 없습니다','','add','새 예약 등록')}
+ <div class="between" style="margin-top:12px"><div><p class="big">다음 주 예약</p><p class="sub">${h(md(nr.startDate))} ~ ${h(md(nr.endDate))}</p></div></div>
+ <div class="stats">
+ <button class="stat sage" data-act="list" data-f='{"next":1}'><span>다음 주 예약</span><b>${ns.count}건</b></button>
+ <button class="stat warm" data-act="list" data-f='{"next":1,"payment":"미수금 있음"}'><span>다음 주 미수금</span><b>${h(money(ns.outstanding))}</b></button></div>
+ <p class="sub">픽업 ${ns.pickup}건 · 배송 ${ns.delivery}건</p>
+ <div class="between"><p class="sec">다음 주 예약 목록</p><button class="link" data-act="list" data-f='{"next":1}'>전체 보기</button></div>
+ ${ns.rows.length?ns.rows.map(r=>card(r,true)).join(''):'<div class="card empty"><p class="sub">다음 주 예약이 아직 없습니다.</p></div>'}
+ ${!S.res.length?`<div class="card" style="display:flex;flex-direction:column;gap:12px"><p class="sec">먼저 살펴보세요</p><p class="sub">예시 고객 3명의 예약으로 화면과 기능을 시험할 수 있습니다.</p><button class="btn sec2" data-act="demo">예시 예약 불러오기</button></div>`:''}
+ <p class="foot">${'이 기기에 저장 · 인터넷 없이도 사용'}</p>`}
+
+function listBody(){const f=S.filter,rows=filterRes(S.res,f);
+ return`<div class="between"><p class="sec">예약 ${rows.length}건</p><button class="link" data-act="add">+ 새 예약</button></div>
+ ${rows.length?rows.map(r=>card(r,true)).join(''):empty('조건에 맞는 예약이 없습니다','검색어나 필터를 바꾸거나 새 예약을 등록해 주세요.','add','새 예약 등록')}`}
+function listView(){const f=S.filter,period=f.date?md(f.date):f.startDate?`${md(f.startDate)} ~ ${md(f.endDate)}`:'전체 날짜';
+ return`<label class="f">예약 검색<input class="inp" id="q" type="search" value="${h(f.query)}" placeholder="고객명 또는 연락처" autocomplete="off"></label>
+ <div class="between"><p class="sub">${h(period)} · ${h(f.status)} · ${h(f.payment)} · ${h(f.method)}</p><button class="btn sec2 sm" data-act="ftoggle" aria-expanded="${S.filterOpen}">${S.filterOpen?'필터 접기':'필터'}</button></div>
+ ${S.filterOpen?`<div class="card" style="display:flex;flex-direction:column;gap:16px">
+  <label class="f">수령 날짜<input class="inp" type="date" id="fdate" value="${h(f.date)}"></label>
+  <div class="chips">${f.date||f.startDate?'<button class="btn sec2 sm" data-act="fclear-date">날짜 조건 해제</button>':''}<button class="btn sec2 sm" data-act="freset">필터 초기화</button></div>
+  <div class="f">예약 상태${chips('f.status',['유효 예약','취소 예약','전체'],f.status)}</div>
+  <div class="f">수령 방식${chips('f.method',['전체','픽업','배송'],f.method)}</div>
+  <div class="f">결제 상태${chips('f.payment',['전체','미입금','일부 입금','결제 완료','미수금 있음'],f.payment)}</div></div>`:''}
+ <div id="lb" style="display:flex;flex-direction:column;gap:12px">${listBody()}</div>`}
+
+function calView(){const m=fromKey(S.month),y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1,12),start=new Date(first);start.setDate(1-first.getDay());
+ const counts={};S.res.forEach(r=>{if(!r.cancelledAt)counts[r.date]=(counts[r.date]||0)+1});const today=dateKey();let cells='';
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dateKey(d);
+  cells+=`<button class="day${d.getMonth()!==mo?' out':''}${k===today?' today':''}" data-act="pick" data-d="${k}" aria-pressed="${k===S.sel}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 ${counts[k]||0}건">${d.getDate()}${counts[k]?`<i>${counts[k]}</i>`:''}</button>`}
+ const sm=summary(filterRes(S.res,{date:S.sel}));
+ return`<div class="card"><div class="between" style="margin-bottom:8px"><button class="btn sec2 sm" data-act="mon" data-n="-1" aria-label="이전 달">‹</button><p class="sec">${y}년 ${mo+1}월</p><button class="btn sec2 sm" data-act="mon" data-n="1" aria-label="다음 달">›</button></div>
+ <div class="month">${WD.map(w=>`<span class="wd">${w}</span>`).join('')}${cells}</div>
+ <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn sec2 sm" data-act="today">오늘</button></div></div>
+ <div class="between"><p class="sec">${h(md(S.sel))} · ${sm.count}건</p><button class="link" data-act="add-sel">예약 등록</button></div>
+ ${sm.rows.length?sm.rows.map(r=>card(r,false)).join(''):empty('선택한 날짜에 예약이 없습니다','','add-sel','이 날짜에 예약 등록')}`}
+
+function setView(){const d=S.settingsDraft||(S.settingsDraft={shop:S.settings.shopName,enabled:[...S.settings.enabledProducts],prices:Object.fromEntries(PRODUCTS.map(p=>[p,String(S.settings.prices[p])])),err:''});
+ return`<label class="f">상호명<input class="inp" data-s="shop" value="${h(d.shop)}" maxlength="30" placeholder="예: 우리 꽃집"></label>
+ <p class="sub">상호명을 저장하면 홈 화면 제목에 표시합니다.</p>
+ <p class="sec">취급 상품 및 기본 가격</p><p class="sub">상품별 1개 기본 가격입니다. 사이즈별 금액은 예약 등록 때 조정해 주세요. 숨긴 상품의 기존 예약은 유지됩니다.</p>
+ ${PRODUCTS.map(p=>`<div class="card" style="display:flex;flex-direction:column;gap:12px"><label class="sw"><input type="checkbox" data-s="en" data-p="${h(p)}" ${d.enabled.includes(p)?'checked':''}><span class="sec">${h(p)}</span></label>
+ <label class="f">${h(p)} 기본 가격 (원)<input class="inp" data-s="price" data-p="${h(p)}" value="${h(d.prices[p])}" inputmode="numeric" maxlength="9"></label></div>`).join('')}
+ ${d.err?`<p class="err">${h(d.err)}</p>`:''}
+ <button class="btn" data-act="ssave" ${S.busy?'disabled':''}>${S.busy?'저장 중…':'설정 저장'}</button>
+ <p class="sec">예시 데이터</p><button class="btn sec2" data-act="demo">예시 예약 3건 추가</button><button class="btn danger" data-act="undemo">예시 예약만 삭제</button>
+ <div class="card" style="display:flex;flex-direction:column;gap:12px"><p class="sec">예약 자료 백업</p>
+ <p class="sub">예약은 이 기기(이 브라우저)에만 저장됩니다. 홈 화면 앱과 Safari는 저장 공간이 따로이니 홈 화면 앱으로만 사용해 주세요. 휴대폰을 바꾸거나 데이터를 지우기 전에 꼭 백업 파일을 저장해 두세요. 이전 앱(ChatGPT·Claude 버전)의 백업 파일도 불러올 수 있습니다.</p>
+ <button class="btn sec2" data-act="backup">예약·설정 백업 저장</button>
+ <button class="btn sec2" data-act="import">백업 파일 불러오기</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+ <div class="card"><p class="sec">아이폰 홈 화면에 추가</p><p class="sub">Safari에서 이 주소를 열고 공유 버튼 → ‘홈 화면에 추가’를 누르세요. ‘웹 앱으로 열기’가 보이면 켜 둡니다. 홈 화면 아이콘으로 열면 주소창 없이 전체 화면으로 열립니다.</p></div>
+ <p class="foot">꽃집 예약관리 2.0</p>`}
+
+function detailView(r){return`<div class="overlay"><div class="sheet full" role="dialog" aria-modal="true" aria-label="예약 상세">
+ <div class="sh"><button class="btn sec2 sm" data-act="close-detail">닫기</button><p class="sec">예약 상세</p><span style="width:60px"></span></div>
+ <div class="sb"><div><p class="big" style="font-size:30px">${h(r.customer)}</p><p class="sub">${h(r.phone)}</p><p class="sec" style="margin-top:6px">${h(md(r.date))} ${h(r.time)}</p></div>
+ ${r.cancelledAt?`<div class="card" style="background:var(--redbg)"><p class="sec" style="color:var(--red)">취소된 예약</p><p class="sub">취소 사유: ${h(r.cancelReason)}</p><p class="sub">취소된 예약은 홈과 달력 집계에서 제외합니다.</p></div>`:''}
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><p class="sec">주문 정보</p>${pair('상품',dProd(r))}${pair('사이즈 / 수량',`${dSize(r)} / ${r.quantity}개`)}${pair('수령 방식',r.method)}${r.method==='배송'?pair('배송 주소',r.address):''}</div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><p class="sec">결제 정보</p>${pair('주문 금액',money(r.total))}${pair('입금액',money(r.paid))}${pair('미수금',money(balance(r)))}<p style="text-align:right;margin:0;font-weight:700;color:${balance(r)?'var(--red)':'var(--green)'}">${h(payLabel(r))}</p></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><p class="sec">요청사항</p>${pair('선호 꽃·색상',r.preference)}${pair('카드 문구',r.card)}${pair('기타 요청',r.request)}</div>
+ <p class="sub" style="font-size:12px">등록 ${h(r.createdAt?new Date(r.createdAt).toLocaleString('ko-KR'):'-')} · 수정 ${h(r.updatedAt?new Date(r.updatedAt).toLocaleString('ko-KR'):'-')}</p></div>
+ ${r.cancelledAt?`<div class="sf"><button class="btn danger" data-act="del" ${S.busy?'disabled':''}>기록 완전 삭제</button></div>`:`<div class="sf"><button class="btn danger" data-act="cancel-open" ${S.busy?'disabled':''}>예약 취소</button><button class="btn" data-act="edit" ${S.busy?'disabled':''}>예약 수정</button></div>`}
+ ${S.cancel?`<div class="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-label="예약 취소"><div class="sh"><p class="sec">예약 취소</p><button class="btn sec2 sm" data-act="cancel-close">닫기</button></div>
+  <div class="sb"><p class="sub">예약 기록은 유지됩니다. 취소 사유를 입력해 주세요.</p><label class="f">취소 사유 *<textarea class="inp" id="reason" maxlength="300">${h(S.cancel.reason)}</textarea>${S.cancel.err?`<span class="err">${h(S.cancel.err)}</span>`:''}</label>
+  <button class="btn danger" data-act="cancel-do" ${S.busy?'disabled':''}>${S.busy?'저장 중…':'예약 취소 확정'}</button></div></div></div>`:''}
+ </div></div>`}
+
+function formView(){const F=S.form,d=F.draft,e=F.errors,st=S.settings;
+ const opts=st.enabledProducts.includes(d.product)?st.enabledProducts:[...st.enabledProducts,d.product];
+ const t=F.total===''?NaN:Number(F.total),p=F.paid===''?NaN:Number(F.paid),ok=Number.isSafeInteger(t)&&Number.isSafeInteger(p)&&t>=p&&p>=0;
+ return`<div class="overlay"><div class="sheet full" role="dialog" aria-modal="true" aria-label="예약 입력">
+ <div class="sh"><button class="btn sec2 sm" data-act="form-close">닫기</button><p class="sec">${F.initial.createdAt?'예약 수정':'새 예약'}</p><span class="sub">${F.step} / 2</span></div>
+ <div class="sb"><div class="prog"><i class="on"></i><i class="${F.step===2?'on':''}"></i></div><p class="big">${F.step===1?'고객 및 수령 정보':'상품 및 주문 정보'}</p><p class="sub">* 항목은 필수입니다.</p>
+ ${F.step===1?`${field('고객명 *','customer',d.customer,{max:50,ph:'고객명을 입력해 주세요',err:e.customer})}
+  ${field('연락처 *','phone',d.phone,{type:'tel',max:20,ph:'010-1234-5678',err:e.phone})}
+  <div class="row2">${field('수령 날짜 *','date',d.date,{type:'date',err:e.date})}${field('수령 시각 *','time',d.time,{type:'time',err:e.time})}</div>
+  <div class="f">수령 방식 *${chips('method',['픽업','배송'],d.method)}</div>
+  ${d.method==='배송'?field('배송 주소 *','address',d.address,{area:1,max:300,ph:'도로명 주소와 상세 주소',err:e.address}):''}`
+ :`<div class="f">상품 종류 *${chips('product',opts,d.product)}</div>
+  ${d.product==='기타'?field('기타 상품명 *','customProduct',d.customProduct,{max:80,ph:'예: 꽃 리스, 플라워 박스',err:e.customProduct}):''}
+  <div class="f">사이즈 *${chips('size',SIZES,d.size)}</div>
+  ${d.size==='기타'?field('기타 사이즈 *','customSize',d.customSize,{max:80,ph:'예: 높이 40cm',err:e.customSize}):''}
+  <label class="f">수량 *<select class="inp" id="qty">${Array.from({length:99},(_,i)=>`<option value="${i+1}" ${d.quantity===i+1?'selected':''}>${i+1}개</option>`).join('')}</select></label>
+  <p class="sub">상품·수량을 바꾸면 기본 가격 × 수량을 주문 금액에 넣습니다. 주문 금액은 직접 고칠 수 있습니다.</p>
+  ${field('주문 금액 * (원)','total',F.total,{mode:'numeric',max:9,err:e.total})}
+  ${field('입금액 * (원)','paid',F.paid,{mode:'numeric',max:9,err:e.paid})}
+  <div class="card" style="background:var(--warm)"><p class="sec" id="bal">미수금 ${ok?h(money(t-p)):'금액을 확인해 주세요'}</p></div>
+  ${field('선호 꽃·색상','preference',d.preference,{max:300,ph:'예: 분홍색 계열, 장미'})}
+  ${field('카드 문구','card',d.card,{area:1,max:500,ph:'카드에 적을 문구'})}
+  ${field('기타 요청사항','request',d.request,{area:1,max:1000,ph:'포장 등 요청사항'})}`}
+ </div><div class="sf">${F.step===2?'<button class="btn sec2" style="flex:1" data-act="form-prev">이전</button>':''}<button class="btn" style="flex:2" data-act="${F.step===1?'form-next':'form-save'}" ${S.busy?'disabled':''}>${S.busy?'저장 중…':F.step===1?'다음':'예약 저장'}</button></div>
+ </div></div>`}
+
+function dialogView(){const D=S.dialog;return`<div class="overlay center"><div class="dlg" role="alertdialog" aria-modal="true" aria-label="${h(D.title)}"><p class="sec">${h(D.title)}</p>${D.text?`<p class="sub">${h(D.text)}</p>`:''}
+ <div class="chips" style="justify-content:flex-end">${D.buttons.map((b,i)=>`<button class="btn sm ${b.kind||(i<D.buttons.length-1?'sec2':'')}" data-act="dlg" data-i="${i}">${h(b.t)}</button>`).join('')}</div></div></div>`}
+
+// Live updates from other devices must not wipe what is being typed here.
+const typing=()=>{const a=document.activeElement;return!!(S.form||S.cancel||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'))};
+function softRender(){if(!S.loaded||!typing())render()}
+const TITLES={홈:'',예약:'예약 관리',달력:'예약 달력',설정:'사용자 설정'};
+function render(){syncForm();if(S.cancel&&$('#reason'))S.cancel.reason=$('#reason').value;const app=$('#app'),y=$('.sb')?.scrollTop,my=window.scrollY,foc=document.activeElement?.id;
+ if(!S.loaded){app.innerHTML=`<header><small>꽃집 예약관리</small><div class="hrow"><div class="brand"><img src="icons/logo.png" alt=""><h1>예약관리</h1></div></div></header>${S.note?`<div class="warn">${h(S.note)}</div>`:''}<main><div class="spin" role="status" aria-label="불러오는 중"></div></main>`;return}
+ const title=S.tab==='홈'?(S.settings.shopName.trim()||'예약관리'):TITLES[S.tab];
+ const r=S.detail&&S.res.find(x=>x.id===S.detail);
+ app.innerHTML=`<header><small>${S.tab==='홈'?'꽃집 예약관리':'예약관리'}</small><div class="hrow"><div class="brand"><img src="icons/logo.png" alt=""><h1>${h(title)}</h1></div>${S.tab!=='설정'?'<button class="addbtn" data-act="add-top">+ 새 예약</button>':''}</div></header>
+ ${S.toast?`<div class="toast" role="status">${h(S.toast)}</div>`:''}${S.note?`<div class="warn">${h(S.note)}</div>`:''}${S.bad?`<div class="warn">형식이 맞지 않는 예약 ${S.bad}건은 목록에서 빼고 보여 드립니다. 자료는 지워지지 않았습니다.</div>`:''}
+ <main>${S.tab==='홈'?homeView():S.tab==='예약'?listView():S.tab==='달력'?calView():setView()}</main>
+ <nav class="tabs" role="tablist">${['홈','예약','달력','설정'].map(t=>`<button role="tab" data-act="tab" data-t="${t}" aria-selected="${t===S.tab}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[t]}</svg>${t}</button>`).join('')}</nav>
+ ${S.form?formView():r?detailView(r):''}${S.dialog?dialogView():''}`;
+ if(y!=null&&$('.sb'))$('.sb').scrollTop=y;window.scrollTo(0,my);
+ if(foc&&document.getElementById(foc)){const el=document.getElementById(foc);el.focus();if(el.setSelectionRange&&el.type!=='date')try{el.setSelectionRange(el.value.length,el.value.length)}catch{}}
+ document.body.style.overflow=(S.form||r||S.dialog)?'hidden':''}
+
+// ---------- form logic ----------
+function syncForm(){if(!S.form)return;for(const el of document.querySelectorAll('[data-f]')){const k=el.dataset.f;if(k==='total'||k==='paid')S.form[k]=el.value;else S.form.draft[k]=el.value}}
+function formCurrent(){const F=S.form;return{...F.draft,total:F.total===''?NaN:Number(F.total),paid:F.paid===''?NaN:Number(F.paid)}}
+function openForm(r){S.form={initial:r,draft:{...r},total:String(r.total),paid:String(r.paid),step:1,errors:{}};S.detail=null;render()}
+function closeForm(){syncForm();const F=S.form,ch=JSON.stringify(formCurrent())!==JSON.stringify(F.initial);
+ if(!ch){S.form=null;render();return}
+ dialog('작성 중인 내용이 있습니다','저장하지 않고 닫을까요?',[{t:'계속 작성'},{t:'닫기',kind:'danger',fn:()=>{S.form=null}}])}
+async function saveForm(){syncForm();const F=S.form,cur=formCurrent(),e=validate(cur);F.errors=e;
+ if(Object.keys(e).length){if(['customer','phone','date','time','address','method'].some(k=>e[k]))F.step=1;dialog('입력 내용을 확인해 주세요',Object.values(e)[0]);return}
+ const now=new Date().toISOString(),d=F.draft;
+ const saved={...cur,customer:d.customer.trim(),phone:d.phone.trim(),address:d.method==='배송'?d.address.trim():'',customProduct:d.product==='기타'?d.customProduct.trim():'',customSize:d.size==='기타'?d.customSize.trim():'',createdAt:cur.createdAt||now,updatedAt:now};
+ const found=S.res.some(v=>v.id===saved.id);
+ if(await commit(()=>putRes([saved]),found?'예약을 수정했습니다.':'새 예약을 등록했습니다.')){S.form=null;S.detail=saved.id;render()}}
+function demo(){if(S.res.some(r=>r.id.startsWith('demo-'))){dialog('예시 예약이 이미 있습니다','설정에서 예시 예약을 지운 뒤 다시 추가할 수 있습니다.');return}
+ dialog('예시 예약 추가','실제 고객 정보가 아닌 예시 예약 3건을 추가합니다. 기존 예약은 유지됩니다.',[{t:'취소'},{t:'추가',fn:()=>commit(()=>putRes(makeDemo(S.settings)),'오늘과 내일의 예시 예약 3건을 추가했습니다.')}])}
+function leaveSettings(next){const d=S.settingsDraft;if(S.tab==='설정'&&d){const s=S.settings;
+ const dirty=d.shop!==s.shopName||PRODUCTS.some(p=>d.prices[p]!==String(s.prices[p]))||JSON.stringify(d.enabled)!==JSON.stringify(s.enabledProducts);
+ if(dirty){dialog('설정이 아직 저장되지 않았습니다','변경 내용을 버리고 이동할까요?',[{t:'계속 수정'},{t:'이동',fn:()=>{S.settingsDraft=null;next()}}]);return}}
+ S.settingsDraft=null;next()}
+const backupJson=()=>JSON.stringify({version:1,reservations:S.res,settings:S.settings},null,2);
+
+// ---------- events ----------
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-act],[data-chip]');if(!b)return;
+ if(b.dataset.chip){syncForm();const k=b.dataset.chip,v=b.dataset.v;
+  if(k.startsWith('f.')){S.filter={...S.filter,[k.slice(2)]:v};render();return}
+  const F=S.form;F.draft[k]=v;delete F.errors[k];if(k==='product')F.total=String(S.settings.prices[v]*F.draft.quantity);render();return}
+ const a=b.dataset.act;
+ switch(a){
+ case'tab':leaveSettings(()=>{S.tab=b.dataset.t;render();window.scrollTo(0,0)});break;
+ case'add-top':openForm(newRes(S.settings,S.tab==='달력'?S.sel:S.tab==='예약'&&S.filter.date?S.filter.date:dateKey()));break;
+ case'add':openForm(newRes(S.settings,S.tab==='예약'&&S.filter.date?S.filter.date:dateKey()));break;
+ case'add-sel':openForm(newRes(S.settings,S.sel));break;
+ case'detail':S.detail=b.dataset.id;render();break;
+ case'close-detail':if(!S.busy){S.detail=null;S.cancel=null;render()}break;
+ case'list':{const o=JSON.parse(b.dataset.f),wr=weekRange(dateKey()),nd=fromKey(wr.startDate);nd.setDate(nd.getDate()+7);S.filter={...cleanFilter,...(o.week?wr:{}),...(o.next?weekRange(dateKey(nd)):{}),...(o.method?{method:o.method}:{}),...(o.payment?{payment:o.payment}:{})};S.tab='예약';render();window.scrollTo(0,0);break}
+ case'ftoggle':S.filterOpen=!S.filterOpen;render();break;
+ case'freset':S.filter={...cleanFilter};render();break;
+ case'fclear-date':S.filter={...S.filter,date:'',startDate:undefined,endDate:undefined};render();break;
+ case'pick':S.sel=b.dataset.d;render();break;
+ case'mon':{const m=fromKey(S.month);m.setDate(1);m.setMonth(m.getMonth()+Number(b.dataset.n));S.month=dateKey(m);render();break}
+ case'today':S.sel=dateKey();S.month=dateKey();render();break;
+ case'edit':{const r=S.res.find(x=>x.id===S.detail);if(r)openForm(r);break}
+ case'cancel-open':S.cancel={reason:'',err:''};render();break;
+ case'cancel-close':if(!S.busy){S.cancel=null;render()}break;
+ case'cancel-do':{const reason=$('#reason').value;S.cancel.reason=reason;if(!reason.trim()){S.cancel.err='취소 사유를 입력해 주세요.';render();return}
+  const r=S.res.find(x=>x.id===S.detail);if(!r||r.cancelledAt)return;const now=new Date().toISOString();
+  if(await commit(()=>putRes([{...r,cancelledAt:now,cancelReason:reason.trim(),updatedAt:now}]),'예약을 취소했습니다. 기록은 유지됩니다.')){S.cancel=null;render()}break}
+ case'del':dialog('취소된 예약 기록 삭제','이 기록을 완전히 지웁니다. 되돌릴 수 없습니다.',[{t:'그대로 두기'},{t:'삭제',kind:'danger',fn:()=>{const id=S.detail;S.detail=null;return commit(()=>delRes([id]),'기록을 삭제했습니다.')}}]);break;
+ case'form-close':closeForm();break;
+ case'form-prev':syncForm();S.form.step=1;render();break;
+ case'form-next':{syncForm();const e=validate(formCurrent()),first=['customer','phone','date','time','method','address'].find(k=>e[k]);
+  if(first){S.form.errors=e;dialog('입력 확인',e[first])}else{S.form.errors={};S.form.step=2;render();$('.sb').scrollTop=0}break}
+ case'form-save':saveForm();break;
+ case'demo':demo();break;
+ case'undemo':dialog('예시 예약 삭제','예시 예약만 삭제합니다. 직접 입력한 예약은 유지됩니다.',[{t:'취소'},{t:'삭제',kind:'danger',fn:()=>commit(()=>delRes(S.res.filter(r=>r.id.startsWith('demo-')).map(r=>r.id)),'예시 예약을 삭제했습니다.')}]);break;
+ case'ssave':{const d=S.settingsDraft;
+  if(!d.enabled.length){d.err='취급 상품을 한 개 이상 선택해 주세요.';render();return}
+  if(PRODUCTS.some(p=>!/^\d{1,9}$/.test(d.prices[p]))){d.err='기본 가격을 0~999,999,999원으로 입력해 주세요.';render();return}
+  const next={shopName:d.shop.trim(),enabledProducts:PRODUCTS.filter(p=>d.enabled.includes(p)),prices:Object.fromEntries(PRODUCTS.map(p=>[p,Number(d.prices[p])]))};
+  if(await commit(()=>putSettings(next),'사용자 설정을 저장했습니다.')){S.settingsDraft=null;render()}break}
+ case'backup':try{const url=URL.createObjectURL(new Blob([backupJson()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`예약관리-백업-${dateKey()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('백업 파일을 저장했습니다. 아이폰은 ‘파일’ 앱의 다운로드 폴더를 확인하세요.');render()}catch{dialog('백업 파일을 저장하지 못했습니다','다시 시도해 주세요.')}break;
+ case'copy':try{await navigator.clipboard.writeText(backupJson());toast('백업 내용을 복사했습니다. 메모 앱 등에 붙여 넣어 보관하세요.');render()}catch{dialog('복사하지 못했습니다','이 화면에서는 복사가 허용되지 않습니다.')}break;
+ case'import':$('#file').click();break;
+ case'dlg':{const btn=S.dialog.buttons[Number(b.dataset.i)];S.dialog=null;render();if(btn.fn){await btn.fn();render()}break}
+ }});
+document.addEventListener('input',ev=>{const el=ev.target;
+ if(el.id==='q'){S.filter={...S.filter,query:el.value};$('#lb').innerHTML=listBody();return}
+ if(el.dataset.s){const d=S.settingsDraft;if(el.dataset.s==='shop')d.shop=el.value;else if(el.dataset.s==='price'){if(!/^\d*$/.test(el.value))el.value=el.value.replace(/\D/g,'');d.prices[el.dataset.p]=el.value}return}
+ if(el.dataset.f==='total'||el.dataset.f==='paid'){if(!/^\d*$/.test(el.value))el.value=el.value.replace(/\D/g,'');syncForm();
+  const t=S.form.total===''?NaN:Number(S.form.total),p=S.form.paid===''?NaN:Number(S.form.paid);$('#bal').textContent='미수금 '+(Number.isSafeInteger(t)&&Number.isSafeInteger(p)&&t>=p?money(t-p):'금액을 확인해 주세요')}});
+document.addEventListener('change',async ev=>{const el=ev.target;
+ if(el.id==='fdate'){S.filter={...S.filter,date:el.value,startDate:undefined,endDate:undefined};render();return}
+ if(el.id==='qty'){syncForm();const F=S.form;F.draft.quantity=Number(el.value);F.total=String(S.settings.prices[F.draft.product]*F.draft.quantity);render();return}
+ if(el.dataset.s==='en'){const d=S.settingsDraft,p=el.dataset.p;d.enabled=el.checked?[...d.enabled,p]:d.enabled.filter(x=>x!==p);return}
+ if(el.id==='file'){const f=el.files?.[0];el.value='';if(!f)return;
+  try{if(f.size>10*1024*1024)throw new Error('백업 파일은 10MB 이하로 선택해 주세요.');const next=parseBackup(await f.text());
+   dialog('백업을 불러올까요?',`지금 있는 예약과 설정을 이 백업(예약 ${next.reservations.length}건)으로 바꿉니다. 먼저 현재 자료를 백업해 두세요.`,[{t:'취소'},{t:'백업으로 교체',kind:'danger',fn:()=>commit(async()=>{
+    const keep=new Set(next.reservations.map(r=>r.id));await delRes(S.res.filter(r=>!keep.has(r.id)).map(r=>r.id));await putRes(next.reservations);await putSettings(next.settings);S.settingsDraft=null},`백업에서 예약 ${next.reservations.length}건을 불러왔습니다.`)}])}
+  catch(e){dialog('백업 파일을 확인할 수 없습니다',e instanceof Error&&!(e instanceof SyntaxError)?e.message:'예약관리 백업 파일(.json)을 선택해 주세요.')}}});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(S.dialog){S.dialog=null;render()}else if(S.cancel){S.cancel=null;render()}else if(S.form)closeForm();else if(S.detail&&!S.busy){S.detail=null;render()}});
+setInterval(()=>{if(S.loaded&&!S.dialog&&S.tab==='홈')softRender()},60000);
+render();init();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
