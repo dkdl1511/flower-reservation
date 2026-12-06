@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a calm shop-counter ledger, friendly and quick to read with one hand.
    IDEA: the florist's order book and its little green ribbon tag.
@@ -32,7 +32,8 @@ input,select,textarea{font-size:16px}
 header{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;border-bottom:1px solid #2E2D26;padding:calc(env(safe-area-inset-top) + 14px) 20px 16px}
 header small{color:#A9A48E;font-size:13px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}.brand img{width:34px;height:auto;flex:none}
-h1{color:#FFEC7C}
+header h1{color:#FFEC7C;font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400}
+.big.bh{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:28px;letter-spacing:.5px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}
 h1{margin:0;font:400 28px/1.15 "Gowun Dodum",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .addbtn{flex:none;border:0;border-radius:12px;background:#FFEC7C;color:#0B0B0A;font-weight:700;padding:10px 14px;min-height:44px;cursor:pointer}
@@ -199,7 +200,7 @@ const pair=(l,v)=>`<div class="pair"><span>${h(l)}</span><b>${h(v||'-')}</b></di
 
 function homeView(){const today=dateKey(),wr=weekRange(today),sm=summary(filterRes(S.res,wr));
  const nx=new Date(fromKey(wr.startDate));nx.setDate(nx.getDate()+7);const nr=weekRange(dateKey(nx)),ns=summary(filterRes(S.res,nr));
- return`<div class="between"><div><p class="big">이번 주 예약</p><p class="sub">${h(md(wr.startDate))} ~ ${h(md(wr.endDate))} · 월요일부터 일요일까지</p></div></div>
+ return`<div class="between"><div><p class="big bh">이번 주 예약</p><p class="sub">${h(md(wr.startDate))} ~ ${h(md(wr.endDate))} · 월요일부터 일요일까지</p></div></div>
  <div class="stats">
  <button class="stat sage" data-act="list" data-f='{"week":1}'><span>이번 주 예약</span><b>${sm.count}건</b></button>
  <button class="stat" data-act="list" data-f='{"week":1,"method":"픽업"}'><span>이번 주 픽업</span><b>${sm.pickup}건</b></button>
@@ -208,7 +209,7 @@ function homeView(){const today=dateKey(),wr=weekRange(today),sm=summary(filterR
  <button class="card between" style="width:100%;cursor:pointer;text-align:left" data-act="fold" data-k="w" aria-expanded="${!!S.open.w}"><span class="sec">이번 주 예약 목록 · ${sm.count}건</span><span class="link" style="min-height:0;padding:0">${S.open.w?'접기 ▴':'펼치기 ▾'}</span></button>
  ${S.open.w?(sm.rows.length?sm.rows.map(r=>card(r,true)).join('')+`<button class="link" style="align-self:flex-end" data-act="list" data-f='{"week":1}'>예약 탭에서 보기 ›</button>`:'<div class="card empty"><p class="sub">예약이 없습니다.</p></div>'):''}
 
- <div class="between" style="margin-top:12px"><div><p class="big">다음 주 예약</p><p class="sub">${h(md(nr.startDate))} ~ ${h(md(nr.endDate))}</p></div></div>
+ <div class="between" style="margin-top:12px"><div><p class="big bh">다음 주 예약</p><p class="sub">${h(md(nr.startDate))} ~ ${h(md(nr.endDate))}</p></div></div>
  <div class="stats">
  <button class="stat sage" data-act="list" data-f='{"next":1}'><span>다음 주 예약</span><b>${ns.count}건</b></button>
  <button class="stat warm" data-act="list" data-f='{"next":1,"payment":"미수금 있음"}'><span>다음 주 미수금</span><b>${h(money(ns.outstanding))}</b></button></div>
